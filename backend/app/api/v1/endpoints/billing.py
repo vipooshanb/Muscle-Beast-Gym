@@ -26,7 +26,7 @@ from app.schemas.billing import (
     Todo,
 )
 from app.schemas.common import Page
-from app.services import invoices, renewals
+from app.services import invoices, push, renewals
 from app.services.reports import in_branch
 
 router = APIRouter(tags=["invoices"])
@@ -179,6 +179,17 @@ def answer_renewal(id: int, body: Answer, ctx: Approver) -> RenewalOut:
     request = renewals.answer_renewal(ctx.db, ctx.gym, id, body.approve, ctx.user.name, body.reason)
     ctx.log(f"{'Approved' if body.approve else 'Rejected'} the renewal request of {request.member.name}")
     ctx.db.commit()
+    message = (
+        push.Message(
+            "Renewal approved",
+            f"Your bill for {request.plan.name} is ready. Pay at reception or send a bank slip.",
+            "/member/pay",
+            "renewal",
+        )
+        if body.approve
+        else push.Message("Renewal not approved", body.reason, "/member/pay", "renewal")
+    )
+    push.to_members(ctx.db, [request.member_id], message)
     return RenewalOut.of(request)
 
 
@@ -205,6 +216,12 @@ def answer_slip(id: int, body: SlipAnswer, ctx: Approver) -> SlipOut:
     else:
         ctx.log(f"Rejected the payment slip of {slip.member.name}: {body.reason}")
     ctx.db.commit()
+    if payment:
+        until = f" Paid until {push.show_day(payment.period_end)}." if payment.period_end else ""
+        message = push.Message("Bank slip approved", f"Rs {payment.amount:,} received.{until}", "/member", "slip")
+    else:
+        message = push.Message("Bank slip not accepted", body.reason, "/member/pay", "slip")
+    push.to_members(ctx.db, [slip.member_id], message)
     return SlipOut.of(slip)
 
 

@@ -14,7 +14,7 @@ from app.core.errors import Invalid
 from app.models import Branch, LoginSession, Member, Plan, User
 from app.schemas.auth import ChangePasswordIn, LoginIn, MeOut, RegisterIn, TokenOut
 from app.schemas.common import Ok
-from app.services import auth, features, members
+from app.services import auth, features, members, push
 
 router = APIRouter(prefix="/auth", tags=["login"])
 COOKIE = "mb_refresh"
@@ -67,7 +67,12 @@ def register(body: RegisterIn, request: Request, response: Response, gym: TheGym
         raise Invalid("Choose a plan and a branch from the list.")
     member = members.add_member(db, gym, branch, plan, body.name, body.phone, body.password)
     auth.add_attempt(db, subject)
-    return _answer(db, response, *auth.start_session(db, member), member)
+    answer = _answer(db, response, *auth.start_session(db, member), member)
+    text = f"{member.name} registered for {plan.name}. They pay at reception to start."
+    push.to_staff(
+        db, "members", push.Message("New registration", text, "{portal}/members?status=pending", "registrations")
+    )
+    return answer
 
 
 @router.post("/login")

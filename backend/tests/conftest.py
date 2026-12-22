@@ -4,6 +4,7 @@ Every test starts with an empty gym: two branches, two plans, an owner and one r
 """
 
 import itertools
+import json
 import os
 import re
 from dataclasses import dataclass
@@ -21,6 +22,8 @@ os.environ.update(
     SECRET_KEY="test-key-" * 5,
     JWT_SECRET="test-jwt-" * 5,
     CORS_ORIGINS="https://app.friend.test",
+    VAPID_PUBLIC_KEY="test-public-key",
+    VAPID_PRIVATE_KEY="test-private-key",
     DEMO_DATA="false",
 )
 
@@ -34,6 +37,7 @@ from app.db.base import Base  # noqa: E402
 from app.db.session import SessionLocal  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models import Branch, Gym, Member, Plan  # noqa: E402
+from app.services import push  # noqa: E402
 from app.services.staff import add_employee, give_login  # noqa: E402
 
 PASSWORD = "test-password-1"
@@ -117,6 +121,15 @@ def make_gym(**values) -> TestGym:
             give_login(db, add_employee(db, gym, name=name, branch_id=branch_id), email, PASSWORD, role)
         db.commit()
         return TestGym([north.id, south.id], monthly.id, quarter.id)
+
+
+@pytest.fixture(autouse=True)
+def pushed(monkeypatch) -> list[tuple[str, dict]]:
+    """Notifications are kept here instead of going to real phones: (endpoint, message)."""
+    sent: list[tuple[str, dict]] = []
+    monkeypatch.setattr(push, "run", lambda job, *args: job(*args))
+    monkeypatch.setattr(push, "deliver", lambda sub, payload: sent.append((sub["endpoint"], json.loads(payload))))
+    return sent
 
 
 @pytest.fixture

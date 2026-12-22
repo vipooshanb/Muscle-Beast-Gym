@@ -11,7 +11,7 @@ from app.core.errors import NotFound
 from app.models import Ticket
 from app.schemas.common import Created
 from app.schemas.support import ReplyIn, TicketDetail, TicketIn, TicketList, TicketState
-from app.services import tickets
+from app.services import push, tickets
 
 staff_side = APIRouter(prefix="/tickets", tags=["tickets"])
 member_side = APIRouter(prefix="/portal/tickets", tags=["member portal"])
@@ -61,6 +61,10 @@ def reply(id: int, body: ReplyIn, ctx: Helper) -> TicketDetail:
     ticket = ctx.get(Ticket, id)
     tickets.reply(ctx.db, ticket, body.text, ctx.user.name, from_staff=True)
     ctx.db.commit()
+    if ticket.member_id:
+        push.to_members(
+            ctx.db, [ticket.member_id], push.Message("The gym answered", ticket.subject, "/member/help", f"ticket-{id}")
+        )
     return ticket
 
 
@@ -88,6 +92,11 @@ def my_tickets(ctx: Asker, page: PageNo = 1, size: Size = 50) -> TicketList:
 def ask(body: TicketIn, ctx: Asker) -> Created:
     ticket = tickets.open_ticket(ctx.db, body.subject, body.category, body.text, ctx.member.name, member=ctx.member)
     ctx.db.commit()
+    push.to_staff(
+        ctx.db,
+        "tickets",
+        push.Message(f"Question from {ctx.member.name}", ticket.subject, "{portal}/tickets", "tickets"),
+    )
     return Created(id=ticket.id)
 
 
@@ -101,6 +110,9 @@ def my_reply(id: int, body: ReplyIn, ctx: Asker) -> TicketDetail:
     ticket = _mine(ctx, id)
     tickets.reply(ctx.db, ticket, body.text, ctx.member.name, from_staff=False)
     ctx.db.commit()
+    push.to_staff(
+        ctx.db, "tickets", push.Message(f"{ctx.member.name} wrote again", ticket.subject, "{portal}/tickets", "tickets")
+    )
     return ticket
 
 

@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { api, keepSession, logOut, LOGGED_OUT, resume, scope, type Session } from '@/lib/api'
+import { forgetThisPhone } from '@/lib/phone'
 import type { Me, Site } from '@/types/api'
 
 interface Value {
@@ -49,7 +50,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     can: (...anyOf) => me?.role === 'owner' || anyOf.some((f) => me?.features.includes(f)),
     chooseBranch: setPicked,
     enter: (session) => setMe(keepSession(session)),
-    logout: async () => { await logOut(); setPicked(null); setMe(null) },
+    logout: async () => { await Promise.race([forgetThisPhone(), new Promise((done) => setTimeout(done, 3000))]); await logOut(); setPicked(null); setMe(null) },
   }), [me, site, siteError, branch, reloadMe, reloadSite])
 
   if (me === undefined) return null // one moment, so the page does not flash the wrong state

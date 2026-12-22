@@ -11,6 +11,7 @@ import { useApp } from '@/context/AppContext'
 import { useLoad } from '@/hooks/useLoad'
 import Brand, { Mark } from '@/components/Brand'
 import ChangePassword from '@/components/ChangePassword'
+import OnThisPhone from '@/components/OnThisPhone'
 import ThemeButton from '@/components/ThemeButton'
 import { MyTickets } from '@/components/Tickets'
 import { Loading, StatusTag } from '@/components/ui'
@@ -124,6 +125,7 @@ function Pass({ d }: { d: PortalData }) {
         {visits && <div className="card"><CalendarCheck size={18} /><b>{d.month_visits}</b><span>Visits in {format(todayIso(), { month: 'long' })}</span></div>}
       </div>
 
+      <OnThisPhone />
       {d.group.length > 0 && <section className="card pad"><h2>You also pay for</h2><ul className="lines">{d.group.map((n) => <li key={n}>{n}</li>)}</ul></section>}
       {visits && (
         <section className="card pad">

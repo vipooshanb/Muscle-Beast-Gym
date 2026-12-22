@@ -3871,6 +3871,158 @@
       ]
     },
     {
+      "name": "Notifications",
+      "description": "A phone that turned notifications on. Postman cannot be a real phone, so the address here is made up.",
+      "item": [
+        {
+          "name": "Key for the browser",
+          "event": [],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Who can use it: Everyone",
+            "url": {
+              "raw": "{{base_url}}/api/v1/push/key",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "push",
+                "key"
+              ],
+              "query": []
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Turn on for a phone",
+          "event": [],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Who can use it: Everyone logged in",
+            "url": {
+              "raw": "{{base_url}}/api/v1/push/subscribe",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "push",
+                "subscribe"
+              ],
+              "query": []
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{member_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"endpoint\": \"https://push.example.com/postman\", \"keys\": {\"p256dh\": \"postman\", \"auth\": \"postman\"}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Send me a test",
+          "event": [],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "Who can use it: Everyone logged in",
+            "url": {
+              "raw": "{{base_url}}/api/v1/push/test",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "push",
+                "test"
+              ],
+              "query": []
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{member_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Turn off for a phone",
+          "event": [],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Who can use it: Everyone",
+            "url": {
+              "raw": "{{base_url}}/api/v1/push/unsubscribe",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "push",
+                "unsubscribe"
+              ],
+              "query": []
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"endpoint\": \"https://push.example.com/postman\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
       "name": "Clean up",
       "description": "Takes back what the requests above made, as far as the system allows. Payments and members always stay on record.",
       "item": [

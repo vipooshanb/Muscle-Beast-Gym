@@ -580,6 +580,30 @@ FOLDERS: list[tuple[str, str, list[Call]]] = [
         ],
     ),
     (
+        "Notifications",
+        "A phone that turned notifications on. Postman cannot be a real phone, so the address here is made up.",
+        [
+            Call("Key for the browser", "GET", "/api/v1/push/key", "Everyone", token=""),
+            Call(
+                "Turn on for a phone",
+                "POST",
+                "/api/v1/push/subscribe",
+                "Everyone logged in",
+                '{"endpoint": "https://push.example.com/postman", "keys": {"p256dh": "postman", "auth": "postman"}}',
+                token="member",
+            ),
+            Call("Send me a test", "POST", "/api/v1/push/test", "Everyone logged in", token="member"),
+            Call(
+                "Turn off for a phone",
+                "POST",
+                "/api/v1/push/unsubscribe",
+                "Everyone",
+                '{"endpoint": "https://push.example.com/postman"}',
+                token="",
+            ),
+        ],
+    ),
+    (
         "Clean up",
         "Takes back what the requests above made, as far as the system allows. Payments and members always stay on record.",
         [

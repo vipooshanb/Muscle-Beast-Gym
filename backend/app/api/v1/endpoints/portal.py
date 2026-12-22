@@ -12,7 +12,7 @@ from app.schemas.billing import InvoiceOut, RenewalIn, RenewalOut, SlipIn, SlipO
 from app.schemas.common import Ok
 from app.schemas.gym import DoorEventOut, MemberOut, PaymentOut, PortalOut
 from app.schemas.programs import MyProgram, TickIn
-from app.services import groups, invoices, programs, renewals
+from app.services import groups, invoices, programs, push, renewals
 from app.services.rules import why_not
 
 router = APIRouter(prefix="/portal", tags=["member portal"])
@@ -74,6 +74,10 @@ def ask_to_renew(body: RenewalIn, ctx: Renewer) -> RenewalOut:
         raise Invalid("Choose a plan from the list.")
     request = renewals.ask_to_renew(ctx.db, ctx.member, plan)
     ctx.db.commit()
+    text = f"{ctx.member.name} asks for {plan.name}."
+    push.to_staff(
+        ctx.db, "approvals", push.Message("Renewal request", text, "{portal}/payments?tab=renewals", "renewals")
+    )
     return RenewalOut.of(request)
 
 
@@ -81,6 +85,8 @@ def ask_to_renew(body: RenewalIn, ctx: Renewer) -> RenewalOut:
 def send_slip(body: SlipIn, ctx: Renewer) -> SlipOut:
     slip = renewals.send_slip(ctx.db, ctx.member, body.amount, body.note, body.file)
     ctx.db.commit()
+    text = f"{ctx.member.name} sent Rs {slip.amount:,}. Check the bank, then approve."
+    push.to_staff(ctx.db, "approvals", push.Message("New bank slip", text, "{portal}/payments?tab=slips", "slips"))
     return SlipOut.of(slip)
 
 

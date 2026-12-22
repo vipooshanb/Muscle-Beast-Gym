@@ -114,13 +114,8 @@ Read the new file before using it, then run `.venv/bin/python -m app.cli migrate
 
 ## Go live
 
-1. On a server with Docker, copy `deploy/.env.example` to `deploy/.env` and fill it in.
-2. Point the domain at the server with two A records: `@` and `www`.
-3. From `deploy/`: `docker compose up -d --build`
-4. Create the owner's login: `docker compose exec api python -m app.cli create-owner you@example.com "Your Name"`
-5. Log in and check Membership Plans and Settings. The first start adds the two branches and the monthly prices.
-6. Run `docker compose exec api python -m app.cli clean-up` once a day, and `scripts/backup.sh` every night. Keep copies of the
-   backups somewhere else, and practise restoring one.
+Step by step, on the AWS server with PM2, Nginx and MySQL: [docs/DEPLOY.md](docs/DEPLOY.md).
+After that, every update is one command on the server: `~/muscle-beast/scripts/deploy.sh`.
 
 ## Connect a door device
 

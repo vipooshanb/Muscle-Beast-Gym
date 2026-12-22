@@ -66,6 +66,12 @@
   .bar-fill { height: 10px; border-radius: 5px; }
   .bar-fill i { background: #d9ae5a; border-radius: 5px; }
 
+  .phone-card { display: grid; gap: .4rem; }
+  .phone-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: .6rem; border-top: 1px solid var(--line); }
+  .phone-card h2 + .phone-row { border-top: 0; }
+  .phone-row b, .phone-row small { display: block; }
+  .phone-row small { color: var(--ink-2); font-size: .875rem; }
+  .phone-row small svg { vertical-align: -2px; }
   .pass-main, .pass-side { display: grid; gap: 1rem; align-content: start; min-width: 0; }
 
   @media (min-width: 62.01rem) {

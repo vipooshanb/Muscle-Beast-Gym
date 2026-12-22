@@ -14,6 +14,7 @@ from app.db.seed_extras import add_extras
 from app.db.session import SessionLocal, engine
 from app.db.setup import set_up
 from app.models import Branch, Gym
+from app.services import push
 from app.services.auth import clean_up
 from app.services.invoices import daily
 from app.services.staff import add_employee, give_login
@@ -56,6 +57,18 @@ def add_branch(name: str, address: str) -> None:
     print("Added. Make its door key in the admin portal, under Settings.")
 
 
+def make_vapid_keys() -> None:
+    from cryptography.hazmat.primitives import serialization
+    from py_vapid import Vapid01, b64urlencode
+
+    key = Vapid01()
+    key.generate_keys()
+    public = key.public_key.public_bytes(serialization.Encoding.X962, serialization.PublicFormat.UncompressedPoint)
+    print("Add these two lines to backend/.env. Keep them: new keys turn off every phone's notifications.")
+    print(f"VAPID_PUBLIC_KEY={b64urlencode(public)}")
+    print(f"VAPID_PRIVATE_KEY={b64urlencode(key.private_key.private_numbers().private_value.to_bytes(32, 'big'))}")
+
+
 def add_samples() -> None:
     if not settings.demo_data:
         print("DEMO_DATA is off, so no sample data was added.")
@@ -82,6 +95,7 @@ def main() -> None:
     jobs.add_parser("seed", help="Add sample members when the database is empty (needs DEMO_DATA=true)")
     jobs.add_parser("clean-up", help="Delete old logins and make the new invoices. Run once a day")
     jobs.add_parser("reset-test-database", help="Empty a test database")
+    jobs.add_parser("vapid", help="Make the keys for notifications on phones")
     jobs.add_parser("postman", help="Write the Postman collection and the API list in docs/")
     owner = jobs.add_parser("create-owner", help="Create the login of the gym owner")
     owner.add_argument("email")
@@ -98,6 +112,8 @@ def main() -> None:
         create_owner(args.email, args.name)
     elif args.job == "add-branch":
         add_branch(args.name, args.address)
+    elif args.job == "vapid":
+        make_vapid_keys()
     elif args.job == "postman":
         from app import postman
 
@@ -110,7 +126,10 @@ def main() -> None:
         with SessionLocal() as db:
             clean_up(db)
             db.commit()
-            daily(db, db.get(Gym, 1))
+            gym = db.get(Gym, 1)
+            daily(db, gym)
+            push.daily_reminders(db, gym)
+        push.POOL.shutdown(wait=True)  # let the notifications go out before the job ends
 
 
 if __name__ == "__main__":

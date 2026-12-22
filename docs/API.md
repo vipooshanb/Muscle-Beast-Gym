@@ -160,6 +160,15 @@ The owner can also send `X-Branch-Id` to see one branch.
 | Add an expense | POST | `/api/v1/expenses` | Owner, reception: Expenses |
 | List expenses | GET | `/api/v1/expenses` | Owner, reception: Expenses |
 
+## Notifications
+
+| What | Method | Address | Who |
+|---|---|---|---|
+| Key for the browser | GET | `/api/v1/push/key` | Everyone |
+| Turn on for a phone | POST | `/api/v1/push/subscribe` | Everyone logged in |
+| Send me a test | POST | `/api/v1/push/test` | Everyone logged in |
+| Turn off for a phone | POST | `/api/v1/push/unsubscribe` | Everyone |
+
 ## Clean up
 
 | What | Method | Address | Who |

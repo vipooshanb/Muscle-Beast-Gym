@@ -8,7 +8,7 @@ LOGS="$PWD/frontend/test-results/logs"
 parts=(
   "billing"
   "member-journey owner"
-  "programs"
+  "programs phone"
   "portals --grep (reception.portal|member.portal|reload|scanner)"
   "portals camera --grep-invert (reception.portal|member.portal|reload|scanner)"
   "quality --grep light.portals"

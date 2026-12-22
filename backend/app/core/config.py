@@ -13,13 +13,18 @@ BACKEND_DIR = Path(__file__).resolve().parents[2]
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=BACKEND_DIR / ".env", extra="ignore")
 
-    environment: Literal["development", "test", "production"] = "development"
+    # demo: a server to show the gym, with sample members. Safe like production, but sample data is allowed.
+    environment: Literal["development", "test", "demo", "production"] = "development"
     database_url: str
     secret_key: str  # signs the QR codes. A new one makes every member's code useless
     jwt_secret: str  # signs the access tokens. A new one only makes browsers ask for a new token
     # Other websites that may call this API from a browser, separated by commas. Our own website needs no entry.
     cors_origins: str = ""
     demo_data: bool = False
+    # Notifications on phones. Make the two keys with: python -m app.cli vapid
+    vapid_public_key: str = ""
+    vapid_private_key: str = ""
+    vapid_subject: str = "mailto:musclebeastmatale@gmail.com"  # who to contact if the phone services have a problem
 
     access_minutes: int = 15
     session_days: int = 14
@@ -33,7 +38,8 @@ class Settings(BaseSettings):
 
     @property
     def is_production(self) -> bool:
-        return self.environment == "production"
+        """On a real server: secure cookies, no API pages, strong keys."""
+        return self.environment in ("production", "demo")
 
     @property
     def allowed_origins(self) -> list[str]:
@@ -48,7 +54,7 @@ class Settings(BaseSettings):
                 raise ValueError("SECRET_KEY and JWT_SECRET need at least 32 characters in production.")
             if self.secret_key == self.jwt_secret:
                 raise ValueError("SECRET_KEY and JWT_SECRET must be different.")
-            if self.demo_data:
+            if self.demo_data and self.environment == "production":
                 raise ValueError("DEMO_DATA must be off in production.")
         return self
 

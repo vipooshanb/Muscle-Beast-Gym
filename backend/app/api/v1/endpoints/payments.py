@@ -7,7 +7,7 @@ from app.api.deps import staff_with
 from app.models import Member, Payment, Plan
 from app.schemas.common import Page
 from app.schemas.gym import CancelIn, PayIn, PaymentOut
-from app.services import payments
+from app.services import groups, payments, push
 from app.services.reports import in_branch
 
 router = APIRouter(prefix="/payments", tags=["payments"])
@@ -39,6 +39,19 @@ def create_payment(body: PayIn, ctx: Cashier) -> PaymentOut:
     )
     ctx.log(f"Took Rs {payment.amount:,} from {member.name} (receipt {payment.receipt_no})")
     ctx.db.commit()
+    people = [member.id, *(m.id for m in groups.others(ctx.db, member))]
+    then = (
+        f"Paid until {push.show_day(payment.period_end)}. Your QR code has changed."
+        if payment.period_end
+        else "The plan starts when the rest is paid."
+    )
+    push.to_members(
+        ctx.db,
+        people,
+        push.Message(
+            "Payment received", f"Rs {payment.amount:,} for {payment.plan_name}. {then}", "/member", "payment"
+        ),
+    )
     return PaymentOut.of(payment)
 
 

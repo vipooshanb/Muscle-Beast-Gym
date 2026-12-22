@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
-import { ArrowUpRight, Bell, CalendarDays, ChevronDown, ChevronRight, Globe, KeyRound, LogOut, Menu, Search } from 'lucide-react'
+import { ArrowUpRight, Bell, BellOff, BellRing, CalendarDays, ChevronDown, ChevronRight, Download, Globe, KeyRound, LogOut, Menu, Search } from 'lucide-react'
+import { useInstall, usePush } from '@/lib/phone'
 import { format, todayIso } from '@/lib/format'
 import type { Member, Page, Todo } from '@/types/api'
 import { useApp } from '@/context/AppContext'
@@ -120,6 +121,9 @@ function Frame() {
   const { pathname } = useLocation()
   const go = useNavigate()
   const owner = me!.role === 'owner'
+  const app = useInstall()
+  const push = usePush()
+  useEffect(() => { if (push.error) alert(push.error) }, [push.error])
 
   const [at, setAt] = useState(pathname)
   if (at !== pathname) { setAt(pathname); setMenu(false) }
@@ -162,6 +166,9 @@ function Frame() {
               <ThemeButton />
               <BellList todo={todo} />
               <Drop label="Your account" className="who" button={<><span className="face">{initials(me!.name)}</span><span className="who-name"><b>{me!.name}</b><small>{owner ? 'Owner' : me!.branches[0]?.name ?? 'Reception'}</small></span><ChevronDown size={16} /></>}>
+                {app.how === 'button' && <button onClick={app.install}><Download size={17} />Install the app</button>}
+                {push.now === 'off' && <button onClick={push.turnOn}><BellRing size={17} />Turn on notifications</button>}
+                {push.now === 'on' && <button onClick={push.turnOff}><BellOff size={17} />Turn off notifications</button>}
                 <button onClick={() => setPassword(true)}><KeyRound size={17} />Change password</button>
                 <button onClick={() => logout().then(() => go('/login'))}><LogOut size={17} />Log out</button>
               </Drop>

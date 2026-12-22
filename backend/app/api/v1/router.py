@@ -9,6 +9,7 @@ from .endpoints import (
     payments,
     portal,
     programs,
+    push,
     settings,
     site,
     staff,
@@ -25,9 +26,11 @@ for module in (
     payments,
     door,
     programs,
+    push,
     tickets,
     staff,
     settings,
     portal,
+    push,
 ):
     api_router.include_router(module.router)

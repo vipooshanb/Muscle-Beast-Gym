@@ -180,6 +180,10 @@ def test_unsafe_settings_do_not_start():
     for bad in ({"jwt_secret": "short"}, {"jwt_secret": "a" * 40}, {"demo_data": True}, {"cors_origins": "*"}):
         with pytest.raises(ValueError):
             Settings(**{**good, **keys, **bad})
+    demo = Settings(**{**good, **keys, "environment": "demo", "demo_data": True})
+    assert demo.is_production and demo.demo_data  # a server for showing the gym may have sample members
+    with pytest.raises(ValueError):
+        Settings(**{**good, **keys, "environment": "demo", "jwt_secret": "short"})
 
 
 def test_every_answer_has_a_time_and_an_id(gym):

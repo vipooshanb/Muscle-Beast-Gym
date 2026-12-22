@@ -31,7 +31,7 @@ export default defineConfig({
       command: `${python} app.cli reset-test-database && ${python} app.cli seed && exec ${python} uvicorn app.main:app --port ${API}`,
       cwd: '../backend',
       url: `http://127.0.0.1:${API}/api/health`,
-      env: { DATABASE_URL, ENVIRONMENT: 'test', SECRET_KEY: 'e2e-only-key', JWT_SECRET: 'e2e-only-jwt-key-with-enough-letters', CORS_ORIGINS: '', DEMO_DATA: 'true', REGISTRATIONS_PER_HOUR: '1000' },
+      env: { DATABASE_URL, ENVIRONMENT: 'test', SECRET_KEY: 'e2e-only-key', JWT_SECRET: 'e2e-only-jwt-key-with-enough-letters', CORS_ORIGINS: '', VAPID_PUBLIC_KEY: 'BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U', VAPID_PRIVATE_KEY: 'e2e-not-a-real-key', DEMO_DATA: 'true', REGISTRATIONS_PER_HOUR: '1000' },
       reuseExistingServer: false,
       timeout: 60_000,
     },

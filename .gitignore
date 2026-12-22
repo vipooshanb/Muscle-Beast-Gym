@@ -1,0 +1,15 @@
+node_modules
+dist
+.venv
+__pycache__
+*.egg-info
+.pytest_cache
+.ruff_cache
+.coverage
+.env
+.local
+.DS_Store
+test-results
+playwright-report
+backups
+.e2e-dist

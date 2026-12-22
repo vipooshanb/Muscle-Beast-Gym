@@ -1,0 +1,39 @@
+# The live system on one server. Needs deploy/.env (copy .env.example).
+name: muscle-beast
+services:
+  mysql:
+    image: mysql:8.4
+    command: --character-set-server=utf8mb4
+    environment:
+      MYSQL_DATABASE: muscle_beast
+      MYSQL_USER: gym
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes: [mysql:/var/lib/mysql]
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -h 127.0.0.1 -ugym -e 'SELECT 1' muscle_beast"]
+      interval: 5s
+      retries: 30
+    restart: unless-stopped
+  api:
+    build: ../backend
+    environment:
+      ENVIRONMENT: production
+      DATABASE_URL: mysql+pymysql://gym:${MYSQL_PASSWORD:?}@mysql:3306/muscle_beast?charset=utf8mb4
+      SECRET_KEY: ${SECRET_KEY:?}
+      JWT_SECRET: ${JWT_SECRET:?}
+      CORS_ORIGINS: ${CORS_ORIGINS:-}
+    depends_on:
+      mysql: { condition: service_healthy }
+    restart: unless-stopped
+  web:
+    build: ../frontend
+    environment:
+      DOMAIN: ${DOMAIN:?}
+    ports: ["80:80", "443:443"]
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "certificates:/data"]
+    depends_on: [api]
+    restart: unless-stopped
+volumes:
+  mysql:
+  certificates:
